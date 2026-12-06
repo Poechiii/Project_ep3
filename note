@@ -1,0 +1,49 @@
+1. nest new "name project" = สร้างโปรเจคใหม่
+2. npm install @nestjs/config = สร้าง.env
+3. built file "docker-compose.yml" = สร้างฐานข้อมูล
+    3.1 docker compose up -d = สร้างและสตาร์ต container ทุกตัวในไฟล์
+    3.2 docker compose down -v = ลบ volume เก่าทิ้งด้วยทั้งหมด
+4. npm install typeorm@latest,npm install -D tsx = ตัวเชื่อม DB กับ coding
+5. npm run migration:create 'name' = สร้างไฟล์ migration
+    5.1 built file "database.config.ts"
+    5.2 package.json =
+        "typeorm": "tsx ./node_modules/typeorm/cli.js -d src/database/database.config.ts",
+        "migration:create": "tsx ./node_modules/typeorm/cli.js migration:create"
+6. npm run typeorm migration:run = รัน migration
+    6.1 import 'dotenv/config' สำหรับ "database.config.ts"
+    6.2 package.json =  "dotenv": "^17.4.2",
+    6.3 npm install = update package-lock.json
+    6.4 package.json กับ package-lock.json =
+        package.json คือ บอกว่าโปรเจกต์ต้องการ dependency อะไรบ้าง และช่วงเวอร์ชันที่ยอมรับได้ 
+        package-lock.json คือ ล็อกเวอร์ชันแน่นอนของทุก package ที่ถูกติดตั้งจริง 
+7. nest g resource "name" = สร้างไฟล์ backend
+8. ConfigModule.forRoot() เพิ่มใน app.module.ts = สามารถดึงค่าจาก .env มาใช้ใน main.ts
+    8.1 npm run start:dev = main.ts ทำงาน
+    8.2 const app = await NestFactory.create(AppModule); = ไปเรียก app.module.ts
+    8.3 imports: = นำเข้า module อื่นเข้ามาในขอบเขตของ module เพื่อ export class AppModule {}
+9. built entity = แบบพิมพ์เขียวของตาราง นำมาใช้ในการ coding
+10. built dto = class ที่กำหนดรูปร่างและเงื่อนไขของข้อมูลที่ client ส่งเข้ามา/รับกลับไปผ่าน API
+    10.1 npm install class-validator class-transformer
+    10.2 app.useGlobalPipes(new ValidationPipe({whitelist: true,forbidNonWhitelisted: true})); เพิ่มใน main.ts =
+    whitelist: true =  ตัด field ที่ไม่ประกาศใน dto เวลาส่งมา
+    forbidNonWhitelisted: true = เปลี่ยนเป็นโยน erro กลับไปเมื่อเจอ field เเปลกปลอม
+    10.3 ป้องกัน mass-assignment attack = การที่ผู้โจมตีแอบใส่ field ต้องห้ามเข้าไปใน request 
+    ตัวอย่าง: ใส่สิทธิ์ admin เพื่อให้เข้าหน้าต่างๆได้
+11. built service = class ที่ทำหน้าที่เก็บ logic
+    11.1 constructor = method object for service
+    11.2 function =  method for logic 
+12. npm install bcrypt + npm install -D @types/bcrypt = การเปลี่ยนข้อมูลให้กลายเป็นรหัสที่เอากลับเป็นข้อมูลเดิมไม่ได้
+    12.1 bcrypt.hash() = register 
+    12.2 bcrypt.compare() = login
+13. npm i express-session connect-pg-simple และ npm i -D @types/express-session @types/connect-pg-simple
+    13.1 SESSION_SECRET = file .env
+    13.2 app.use(session({"รายละเอียด"})) =  configuration object ของ session
+14. npm install ejs = EJS ทำงานที่ ฝั่ง server โดยเติมข้อมูลให้เสร็จก่อน แล้วค่อยส่ง HTML สมบูรณ์มา browser
+    14.1 const app = await NestFactory.create<NestExpressApplication>(AppModule); = บอกว่าใช้ express
+    14.2 app.setBaseViewsDir(join(__dirname, '..', 'view')); = บอกว่า folder อยู่ไหน
+    14.3 app.useStaticAssets(join(__dirname, '..', 'public')); = เปิดโฟลเดอร์ public ให้เข้าถึงได้
+    14.4 app.setViewEngine('ejs'); = บอกว่าใช้ EJS มาดึงข้อมูลมาใส่หน้าบ้านให้สมบูรณ์
+    14.5 สำหรับหน้าเว็บ EJS → ส่ง HTML เเละ สำหรับ React หรือแอปอื่น → ส่ง JSON
+    14.6 @Render หรือ @Res() + res.render()คือการสั่งให้ เอาข้อมูลไปสร้างหน้าเว็บด้วย template engine ที่ตั้งไว้
+15. npm install ejs express-ejs-layouts เเละ npm install -D @types/express-ejs-layouts 
+    15.1 app.set('layout', 'layouts/main'); = 'layout', 'path' = views/layouts/main.ejs

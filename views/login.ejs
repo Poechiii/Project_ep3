@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="sign-in-page">
+  <main class="sign-in-card">
+    <% if (user) { %>
+      <h1>เข้าสู่ระบบสำเร็จ</h1>
+      <p>คุณเข้าสู่ระบบด้วย <strong><%= user.email %></strong></p>
+      <form method="post" action="/auth/logout">
+        <button type="submit">ออกจากระบบ</button>
+      </form>
+    <% } else { %>
+      <h1 lang="en">Sign in</h1>
+      <form id="login-form" method="post" action="/auth/login">
+        <label for="email">อีเมล</label>
+        <input id="email" name="email" type="email" autocomplete="username" maxlength="255" required>
+
+        <label for="password">รหัสผ่าน</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" maxlength="72" required>
+
+        <button type="submit">เข้าสู่ระบบ</button>
+        <p id="message" role="alert"></p>
+      </form>
+      <p>ยังไม่มีบัญชี <a href="/auth/signup">สมัครสมาชิก</a></p>
+    <% } %>
+  </main>
+
+  <% if (!user) { %>
+  <script>
+    const form = document.getElementById('login-form');
+    const button = form.querySelector('button');
+    const message = document.getElementById('message');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      message.textContent = '';
+
+      try {
+        const response = await fetch('/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        });
+
+        if (response.ok) {
+          window.location.reload();
+          return;
+        }
+
+        message.textContent = response.status === 401
+          ? 'อีเมลหรือรหัสผ่านไม่ถูกต้อง'
+          : 'เข้าสู่ระบบไม่สำเร็จ กรุณาลองใหม่';
+      } catch {
+        message.textContent = 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+  <% } %>
+</body>
+</html>

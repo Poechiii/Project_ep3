@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign up</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="sign-in-page">
+  <main class="sign-in-card">
+    <h1 lang="en">Sign up</h1>
+    <form id="signup-form" method="post" action="/auth/signup">
+      <label for="email">อีเมล</label>
+      <input id="email" name="email" type="email" autocomplete="username" maxlength="255" required>
+
+      <label for="password">รหัสผ่าน (อย่างน้อย 8 ตัวอักษร)</label>
+      <input id="password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="72" required>
+
+      <button type="submit">สมัครสมาชิก</button>
+      <p id="message" role="alert"></p>
+    </form>
+    <p>มีบัญชีแล้ว <a href="/auth/login">เข้าสู่ระบบ</a></p>
+  </main>
+  <script>
+    const form = document.getElementById('signup-form');
+    const button = form.querySelector('button');
+    const message = document.getElementById('message');
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      message.textContent = '';
+
+      try {
+        const response = await fetch('/auth/signup', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(Object.fromEntries(new FormData(form))),
+        });
+
+        if (response.ok) {
+          window.location.assign('/auth/login');
+          return;
+        }
+
+        const data = await response.json().catch(() => ({}));
+        message.textContent = typeof data.message === 'string' && response.status < 500
+          ? data.message
+          : 'สมัครสมาชิกไม่สำเร็จ กรุณาตรวจข้อมูลแล้วลองใหม่';
+      } catch {
+        message.textContent = 'เชื่อมต่อเซิร์ฟเวอร์ไม่ได้ กรุณาลองใหม่';
+      } finally {
+        button.disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
