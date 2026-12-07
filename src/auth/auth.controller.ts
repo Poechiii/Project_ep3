@@ -6,7 +6,6 @@ import {
   HttpCode,
   Post,
   Redirect,
-  Render,
   Req,
   Res,
 } from '@nestjs/common';
@@ -24,18 +23,6 @@ declare module 'express-session' {
 @Controller('auth')
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
-
-  @Get('signup')
-  @Render('signup')
-  signupPage() {
-    return { layout: false };
-  }
-
-  @Post('signup')
-  async signup(@Body() body: LoginDto) {
-    await this.authService.register(body);
-    return { success: true };
-  }
 
   @Post('login')
   @HttpCode(200)
@@ -56,8 +43,11 @@ export class AuthController {
 
   @Get('login')
   @Header('Cache-Control', 'no-store')
-  @Render('login')
-  page(@Req() req: Request) {
-    return { layout: false, user: req.session.user };
+  async page(@Req() req: Request, @Res() res: Response) {
+    const sessionUser = req.session.user;
+    if (sessionUser && await this.authService.findActiveAccount(sessionUser.id)) {
+      return res.redirect('/dashboard');
+    }
+    return res.render('login', { layout: false });
   }
 }

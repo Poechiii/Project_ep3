@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { AuthModule } from './auth/auth.module.js';
+import { WorkspaceModule } from './workspace/workspace.module.js';
 
 @Module({
   imports: [
@@ -15,7 +16,8 @@ import { AuthModule } from './auth/auth.module.js';
   database: process.env.DB_NAME,
   autoLoadEntities: true,
 }),
-  AuthModule
+  AuthModule,
+  WorkspaceModule,
 ],  
 })
 export class AppModule {}

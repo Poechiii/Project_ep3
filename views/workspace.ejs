@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body class="workspace">
+  <aside class="sidebar">
+    <p class="workspace-account"><strong><%= { admin: 'Admin', manager: 'ผู้จัดการ', employee: 'พนักงาน' }[account.role] %></strong><br><%= account.email %></p>
+    <nav aria-label="เมนูหลัก">
+      <a href="/dashboard" <%= page === 'dashboard' ? 'aria-current=page' : '' %>>Dashboard</a>
+      <% if (permissions.includes('createCustomer')) { %>
+        <a href="/customers/new" <%= page === 'customer' ? 'aria-current=page' : '' %>>เพิ่มลูกค้า</a>
+      <% } %>
+      <% if (permissions.includes('createEmployee')) { %>
+        <a href="/employees/new" <%= page === 'employee' ? 'aria-current=page' : '' %>>เพิ่มพนักงาน</a>
+      <% } %>
+    </nav>
+    <form method="post" action="/auth/logout">
+      <button type="submit">ออกจากระบบ</button>
+    </form>
+  </aside>
+
+  <main class="workspace-content">
+    <h1><%= title %></h1>
+    <% if (page === 'customer') { %>
+      <form class="workspace-form" method="post" action="/customers" data-create-form data-success="เพิ่มลูกค้าสำเร็จ">
+        <label for="name">ชื่อลูกค้า</label>
+        <input id="name" name="name" maxlength="120" required>
+
+        <label for="phone">เบอร์โทร (ไม่บังคับ)</label>
+        <input id="phone" name="phone" type="tel" maxlength="30">
+
+        <label for="email">อีเมล (ไม่บังคับ)</label>
+        <input id="email" name="email" type="email" maxlength="255">
+
+        <button type="submit">บันทึกลูกค้า</button>
+        <p role="status"></p>
+      </form>
+    <% } else if (page === 'employee') { %>
+      <form class="workspace-form" method="post" action="/employees" data-create-form data-success="เพิ่มพนักงานสำเร็จ">
+        <label for="email">อีเมล</label>
+        <input id="email" name="email" type="email" maxlength="255" required>
+
+        <label for="password">รหัสผ่านเริ่มต้น (อย่างน้อย 8 ตัวอักษร)</label>
+        <input id="password" name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required>
+
+        <label for="role">บทบาท</label>
+        <select id="role" name="role" required>
+          <option value="employee">พนักงาน</option>
+          <option value="manager">ผู้จัดการ</option>
+        </select>
+
+        <button type="submit">สร้างบัญชี</button>
+        <p role="status"></p>
+      </form>
+    <% } %>
+  </main>
+  <% if (page !== 'dashboard') { %>
+    <script src="/js/workspace.js" defer></script>
+  <% } %>
+</body>
+</html>

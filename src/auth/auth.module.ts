@@ -8,5 +8,6 @@ import { Users } from '../database/entities/users.entity.js';
   imports:[TypeOrmModule.forFeature([Users])],
   controllers: [AuthController],
   providers: [AuthService],
+  exports: [AuthService],
 })
 export class AuthModule {}

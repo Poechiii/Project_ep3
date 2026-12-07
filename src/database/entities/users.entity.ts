@@ -1,4 +1,5 @@
 import { Column, CreateDateColumn, Entity, PrimaryGeneratedColumn, UpdateDateColumn } from 'typeorm';
+import { UserRole } from './user-role.js';
 
 @Entity('users')
 export class Users {
@@ -13,6 +14,9 @@ export class Users {
 
     @Column({ type: 'boolean', default: true, name: 'is_active' })
     isActive: boolean;
+
+    @Column({ type: 'varchar', length: 16, default: UserRole.Employee })
+    role: UserRole;
 
     @CreateDateColumn({ type: 'timestamptz', name: 'created_at' })
     createdAt: Date;
