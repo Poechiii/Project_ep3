@@ -1,114 +1,81 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# Project_ep3
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+ระบบจัดการลูกค้าและพนักงานสำหรับทีมขนาดเล็ก ใช้บัญชีที่ Admin สร้างให้เพื่อเข้าสู่ระบบและเข้าถึงเมนูตามบทบาท
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+**NestJS · TypeScript · EJS · PostgreSQL 16**
 
-## Description
+## สิทธิ์การเข้าถึง
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+| หน้า | Admin | ผู้จัดการ | พนักงาน |
+| --- | :---: | :---: | :---: |
+| Dashboard | ✓ | ✓ | ✓ |
+| เพิ่มลูกค้า | ✓ | ✓ | — |
+| เพิ่มพนักงาน | ✓ | — | — |
 
-## Project setup
+Dashboard เป็นหน้าตั้งต้นหลังล็อกอิน หน้าเพิ่มลูกค้าบังคับกรอกชื่อ ส่วนเบอร์โทรและอีเมลเป็นตัวเลือก Admin สร้างบัญชีผู้จัดการและพนักงานได้จากหน้าเพิ่มพนักงาน โดยระบบปิดการสมัครบัญชีด้วยตัวเอง
 
-```bash
-$ npm install
+## เริ่มใช้งานบน Windows
+
+เตรียม **Node.js และ npm** (ทดสอบกับ Node.js 26) กับ **Docker Desktop** ที่เปิดอยู่ ตัวเว็บรันบนเครื่อง ส่วน PostgreSQL รันใน Docker
+
+### 1. Clone และลงแพ็กเกจ
+
+```powershell
+git clone https://github.com/Poechiii/Project_ep3.git
+cd Project_ep3
+npm.cmd ci
+Copy-Item .env.example .env
 ```
 
-## Compile and run the project
+### 2. ตั้งค่าใน `.env`
 
-```bash
-# development
-$ npm run start
+เปิด `.env` แล้วใส่ค่าตามตัวอย่าง แทนค่าที่ขึ้นต้นด้วย `your-` ด้วยค่าของคุณเองก่อนรัน
 
-# watch mode
-$ npm run start:dev
-
-# production mode
-$ npm run start:prod
+```dotenv
+NODE_ENV=development
+PORT=3000
+DB_HOST=127.0.0.1
+DB_PORT=5432
+DB_USERNAME=app_user
+DB_PASSWORD=your-local-db-password
+DB_NAME=project_ep3
+SESSION_SECRET=your-random-session-secret
+ADMIN_SEED_EMAIL=admin@example.test
+ADMIN_SEED_PASSWORD=your-initial-admin-password
 ```
 
-## Run tests
+รหัสผ่าน Admin ต้องมีอย่างน้อย 8 ตัวอักษรและไม่เกิน 72 ไบต์ ค่า `SEED_EMAIL` และ `SEED_PASSWORD` ในไฟล์ตัวอย่างใช้สำหรับบัญชีพนักงานทดลอง จะเว้นทั้งคู่ไว้ก็ได้ Git ข้ามไฟล์ `.env` ของแต่ละคนตามกฎใน `.gitignore`
 
-```bash
-# unit tests
-$ npm run test
+### 3. เปิดฐานข้อมูลและรันเว็บ
 
-# e2e tests
-$ npm run test:e2e
-
-# test coverage
-$ npm run test:cov
+```powershell
+docker compose up -d postgres
+docker compose exec -T postgres pg_isready -h 127.0.0.1
 ```
 
-## Deployment
+เมื่อเห็น `accepting connections` ให้รันคำสั่งต่อไปนี้
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
-
-```bash
-$ npm install -g @nestjs/mau
-$ mau deploy
+```powershell
+npm.cmd run typeorm -- migration:run
+npm.cmd run seed
+npm.cmd run start:dev
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+เปิด [หน้า Sign in](http://localhost:3000/auth/login) แล้วใช้ `ADMIN_SEED_EMAIL` กับ `ADMIN_SEED_PASSWORD` ที่ตั้งไว้ ลองสร้างบัญชีพนักงานหนึ่งบัญชี จากนั้นออกจากระบบและเข้าใหม่ด้วยบัญชีนั้นเพื่อดูว่าเมนูเปลี่ยนตามบทบาทอย่างไร
 
-## Observability
+Migration สร้างและอัปเดตตาราง ส่วน seed สร้างบัญชีตั้งต้น หากรัน seed ซ้ำด้วยอีเมล Admin เดิม บัญชีและรหัสผ่านเดิมจะยังใช้เหมือนเดิม
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+## โครงสร้างโปรเจกต์
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
+| ตำแหน่ง | หน้าที่ |
+| --- | --- |
+| `src/auth/` | เข้าสู่ระบบ ออกจากระบบ และสร้างบัญชีพนักงาน |
+| `src/workspace/` | Dashboard หน้าจัดการข้อมูล และการตรวจสิทธิ์ |
+| `src/database/` | Entity, migration และ seed |
+| `views/` | เทมเพลต EJS ของหน้าเว็บ |
+| `public/` | CSS และ JavaScript ฝั่งเบราว์เซอร์ |
+| `docker-compose.yml` | ตั้งค่า PostgreSQL และ volume เก็บข้อมูล |
 
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
+## ทำงานร่วมกัน
 
-## Resources
-
-Check out a few resources that may come in handy when working with NestJS:
-
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observer](https://observer.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+เริ่มงานจาก `main` ล่าสุด แยก branch ตามฟีเจอร์ แล้วเปิด Pull Request ให้เพื่อนตรวจ ตัวอย่างเช่น Frontend ทำหน้าเพิ่มลูกค้าใน `views/` และ `public/` ส่วน Backend ทำ `POST /customers` ใน `src/` ทั้งคู่ตกลงกันก่อนว่าฟอร์มจะส่ง `name`, `phone` และ `email` แล้วลองบันทึกจริงก่อนรวมงานเข้า `main`
