@@ -27,7 +27,7 @@ export class WorkspaceController {
   }
 
   @Get('customers/new')
-  @RequiresPermission('createCustomer')
+  @RequiresPermission('manageBusiness')
   @Header('Cache-Control', 'no-store')
   @Render('workspace')
   newCustomer(@Req() request: WorkspaceRequest) {
@@ -35,7 +35,7 @@ export class WorkspaceController {
   }
 
   @Post('customers')
-  @RequiresPermission('createCustomer')
+  @RequiresPermission('manageBusiness')
   async createCustomer(@Body() body: CreateCustomerDto) {
     await this.customers.insert({
       name: body.name,
