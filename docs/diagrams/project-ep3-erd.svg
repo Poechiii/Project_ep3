@@ -1,0 +1,234 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1514" height="1395" viewBox="0 0 1514 1395" role="img" aria-labelledby="title description">
+<title id="title">Project_ep3 — database relationships</title>
+<desc id="description">Nine PostgreSQL tables for users, customers, projects, invoices, receipts, and contractor bills, installments and payments. Solid edges show document relationships. Dashed edges show recorded user actions.</desc>
+<style>
+  text { fill: #172b40; font-family: "Segoe UI", Arial, sans-serif; }
+  .title { font-size: 34px; font-weight: 700; }
+  .subtitle { font-size: 15px; fill: #475b70; }
+  .section { font-size: 13px; font-weight: 700; letter-spacing: 1.25px; }
+  .name { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 18px; font-weight: 700; }
+  .label { font-size: 13px; }
+  .column { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 13px; }
+  .type { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 11px; fill: #465974; }
+  .key { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 10px; font-weight: 700; text-anchor: end; }
+  .edge { fill: none; stroke: #53718b; stroke-width: 1.6; stroke-linejoin: round; }
+  .audit { stroke: #7b689a; stroke-dasharray: 6 5; }
+  .cardinality { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 12px; font-weight: 700; fill: #354e65; text-anchor: middle; paint-order: stroke; stroke: #f7f9fc; stroke-width: 4px; }
+  .audit-label { font-family: Consolas, "DejaVu Sans Mono", monospace; font-size: 12px; fill: #584875; paint-order: stroke; stroke: #f7f9fc; stroke-width: 4px; }
+  .note-title { font-size: 18px; font-weight: 700; }
+  .note { font-size: 13px; fill: #384e64; }
+</style>
+<rect width="1514" height="1395" fill="#f7f9fc"/>
+<text x="50" y="51" class="title">Project_ep3 — Database ER diagram</text>
+<text x="50" y="79" class="subtitle">PostgreSQL · Customer billing, contractor payments and user activity</text>
+<path d="M50 102 H1463" stroke="#d3dde8"/>
+<text x="50" y="126" class="section">CORE RECORDS</text>
+<text x="535" y="126" class="section">CUSTOMER RECEIVABLES</text>
+<text x="1035" y="126" class="section">CONTRACTOR PAYABLES</text>
+<path d="M 207 332 V 415" class="edge"/>
+<text x="224" y="351" class="cardinality">1</text>
+<text x="224" y="402" class="cardinality">0..N</text>
+<path d="M 365 447 H 425 V 226 H 535" class="edge"/>
+<text x="379" y="434" class="cardinality">1</text>
+<text x="506" y="214" class="cardinality">0..N</text>
+<path d="M 365 481 H 1035" class="edge"/>
+<text x="386" y="468" class="cardinality">1</text>
+<text x="1004" y="468" class="cardinality">0..N</text>
+<path d="M 698 332 V 470 M 698 492 V 515" class="edge"/>
+<text x="716" y="352" class="cardinality">1</text>
+<text x="723" y="503" class="cardinality">0..1</text>
+<path d="M 1210 308 V 390" class="edge"/>
+<text x="1227" y="327" class="cardinality">1</text>
+<text x="1235" y="378" class="cardinality">0..N</text>
+<path d="M 1210 746 V 796" class="edge"/>
+<text x="1228" y="764" class="cardinality">1</text>
+<text x="1235" y="785" class="cardinality">0..N</text>
+<path d="M 1210 984 V 1064" class="edge"/>
+<text x="1228" y="1004" class="cardinality">1</text>
+<text x="1235" y="1052" class="cardinality">0..1</text>
+<path d="M 365 796 H 446 V 655 H 535" class="edge audit"/>
+<text x="385" y="783" class="cardinality">1</text>
+<text x="506" y="643" class="cardinality">0..N</text>
+<path d="M 132 991 V 1305 H 1422 V 608 H 1385" class="edge audit"/>
+<text x="107" y="1007" class="cardinality">0..1</text>
+<text x="1406" y="596" class="cardinality">0..N</text>
+<path d="M 189 991 V 1326 H 1463 V 666 H 1385" class="edge audit"/>
+<text x="195" y="1007" class="cardinality">0..1</text>
+<text x="1406" y="654" class="cardinality">0..N</text>
+<path d="M 365 938 H 448 V 1180 H 1035" class="edge audit"/>
+<text x="384" y="926" class="cardinality">1</text>
+<text x="1006" y="1168" class="cardinality">0..N</text>
+<text x="450" y="674" class="audit-label">received by</text>
+<text x="580" y="1169" class="audit-label">paid by</text>
+<text x="725" y="1296" class="audit-label">submitted by</text>
+<text x="725" y="1318" class="audit-label">decided by</text>
+<g data-table="customers">
+<rect x="50" y="144" width="315" height="188" rx="11" fill="#ffffff" stroke="#d9ddf2" stroke-width="1.2"/>
+<path d="M51 206 V156 Q51 145 62 145 H353 Q364 145 364 156 V206 Z" fill="#eef2ff"/>
+<text x="65" y="172" class="name">customers</text>
+<text x="65" y="193" class="label" style="fill:#4f46a5">Customer</text>
+<text x="64" y="228" class="column">id</text><text x="220" y="228" class="type">integer</text><text x="350" y="228" class="key" style="fill:#4f46a5">PK</text>
+<path d="M62 236 H353" stroke="#edf1f6"/>
+<text x="64" y="252" class="column">name</text><text x="220" y="252" class="type">varchar(120)</text>
+<path d="M62 260 H353" stroke="#edf1f6"/>
+<text x="64" y="276" class="column">phone</text><text x="220" y="276" class="type">varchar(30)</text><text x="350" y="276" class="key" style="fill:#4f46a5">NULL</text>
+<path d="M62 284 H353" stroke="#edf1f6"/>
+<text x="64" y="300" class="column">email</text><text x="220" y="300" class="type">varchar(255)</text><text x="350" y="300" class="key" style="fill:#4f46a5">NULL</text>
+<path d="M62 308 H353" stroke="#edf1f6"/>
+<text x="64" y="324" class="column">created_at</text><text x="220" y="324" class="type">timestamptz</text>
+</g>
+<g data-table="projects">
+<rect x="50" y="415" width="315" height="188" rx="11" fill="#ffffff" stroke="#d9ddf2" stroke-width="1.2"/>
+<path d="M51 477 V427 Q51 416 62 416 H353 Q364 416 364 427 V477 Z" fill="#eef2ff"/>
+<text x="65" y="443" class="name">projects</text>
+<text x="65" y="464" class="label" style="fill:#4f46a5">Project</text>
+<text x="64" y="499" class="column">id</text><text x="220" y="499" class="type">integer</text><text x="350" y="499" class="key" style="fill:#4f46a5">PK</text>
+<path d="M62 507 H353" stroke="#edf1f6"/>
+<text x="64" y="523" class="column">customer_id</text><text x="220" y="523" class="type">integer</text><text x="350" y="523" class="key" style="fill:#4f46a5">FK</text>
+<path d="M62 531 H353" stroke="#edf1f6"/>
+<text x="64" y="547" class="column">reference</text><text x="220" y="547" class="type">varchar(40)</text><text x="350" y="547" class="key" style="fill:#4f46a5">UK</text>
+<path d="M62 555 H353" stroke="#edf1f6"/>
+<text x="64" y="571" class="column">name</text><text x="220" y="571" class="type">varchar(120)</text>
+<path d="M62 579 H353" stroke="#edf1f6"/>
+<text x="64" y="595" class="column">contract_amount</text><text x="220" y="595" class="type">numeric(14,2)</text>
+</g>
+<g data-table="users">
+<rect x="50" y="755" width="315" height="236" rx="11" fill="#ffffff" stroke="#d9ddf2" stroke-width="1.2"/>
+<path d="M51 817 V767 Q51 756 62 756 H353 Q364 756 364 767 V817 Z" fill="#eef2ff"/>
+<text x="65" y="783" class="name">users</text>
+<text x="65" y="804" class="label" style="fill:#4f46a5">Account and role</text>
+<text x="64" y="839" class="column">id</text><text x="220" y="839" class="type">integer</text><text x="350" y="839" class="key" style="fill:#4f46a5">PK</text>
+<path d="M62 847 H353" stroke="#edf1f6"/>
+<text x="64" y="863" class="column">email</text><text x="220" y="863" class="type">varchar(255)</text><text x="350" y="863" class="key" style="fill:#4f46a5">UK</text>
+<path d="M62 871 H353" stroke="#edf1f6"/>
+<text x="64" y="887" class="column">password</text><text x="220" y="887" class="type">varchar(255)</text>
+<path d="M62 895 H353" stroke="#edf1f6"/>
+<text x="64" y="911" class="column">role</text><text x="220" y="911" class="type">varchar(16)</text>
+<path d="M62 919 H353" stroke="#edf1f6"/>
+<text x="64" y="935" class="column">is_active</text><text x="220" y="935" class="type">boolean</text>
+<path d="M62 943 H353" stroke="#edf1f6"/>
+<text x="64" y="959" class="column">created_at</text><text x="220" y="959" class="type">timestamptz</text>
+<path d="M62 967 H353" stroke="#edf1f6"/>
+<text x="64" y="983" class="column">updated_at</text><text x="220" y="983" class="type">timestamptz</text>
+</g>
+<g data-table="invoices">
+<rect x="535" y="144" width="325" height="188" rx="11" fill="#ffffff" stroke="#c6e4d7" stroke-width="1.2"/>
+<path d="M536 206 V156 Q536 145 547 145 H848 Q859 145 859 156 V206 Z" fill="#e8f6f0"/>
+<text x="550" y="172" class="name">invoices</text>
+<text x="550" y="193" class="label" style="fill:#16624b">Customer invoice</text>
+<text x="549" y="228" class="column">id</text><text x="715" y="228" class="type">integer</text><text x="845" y="228" class="key" style="fill:#16624b">PK</text>
+<path d="M547 236 H848" stroke="#edf1f6"/>
+<text x="549" y="252" class="column">project_id</text><text x="715" y="252" class="type">integer</text><text x="845" y="252" class="key" style="fill:#16624b">FK</text>
+<path d="M547 260 H848" stroke="#edf1f6"/>
+<text x="549" y="276" class="column">invoice_number</text><text x="715" y="276" class="type">varchar(40)</text><text x="845" y="276" class="key" style="fill:#16624b">UK</text>
+<path d="M547 284 H848" stroke="#edf1f6"/>
+<text x="549" y="300" class="column">issue_date</text><text x="715" y="300" class="type">date</text>
+<path d="M547 308 H848" stroke="#edf1f6"/>
+<text x="549" y="324" class="column">amount</text><text x="715" y="324" class="type">numeric(14,2)</text>
+</g>
+<g data-table="receipts">
+<rect x="535" y="515" width="325" height="188" rx="11" fill="#ffffff" stroke="#c6e4d7" stroke-width="1.2"/>
+<path d="M536 577 V527 Q536 516 547 516 H848 Q859 516 859 527 V577 Z" fill="#e8f6f0"/>
+<text x="550" y="543" class="name">receipts</text>
+<text x="550" y="564" class="label" style="fill:#16624b">Customer payment received</text>
+<text x="549" y="599" class="column">id</text><text x="715" y="599" class="type">integer</text><text x="845" y="599" class="key" style="fill:#16624b">PK</text>
+<path d="M547 607 H848" stroke="#edf1f6"/>
+<text x="549" y="623" class="column">invoice_id</text><text x="715" y="623" class="type">integer</text><text x="845" y="623" class="key" style="fill:#16624b">FK, UK</text>
+<path d="M547 631 H848" stroke="#edf1f6"/>
+<text x="549" y="647" class="column">received_by_id</text><text x="715" y="647" class="type">integer</text><text x="845" y="647" class="key" style="fill:#16624b">FK</text>
+<path d="M547 655 H848" stroke="#edf1f6"/>
+<text x="549" y="671" class="column">received_on</text><text x="715" y="671" class="type">date</text>
+<path d="M547 679 H848" stroke="#edf1f6"/>
+<text x="549" y="695" class="column">amount</text><text x="715" y="695" class="type">numeric(14,2)</text>
+</g>
+<g data-table="contractors">
+<rect x="1035" y="144" width="350" height="164" rx="11" fill="#ffffff" stroke="#eddbca" stroke-width="1.2"/>
+<path d="M1036 206 V156 Q1036 145 1047 145 H1373 Q1384 145 1384 156 V206 Z" fill="#fff3e6"/>
+<text x="1050" y="172" class="name">contractors</text>
+<text x="1050" y="193" class="label" style="fill:#8e4918">Contractor</text>
+<text x="1049" y="228" class="column">id</text><text x="1240" y="228" class="type">integer</text><text x="1370" y="228" class="key" style="fill:#8e4918">PK</text>
+<path d="M1047 236 H1373" stroke="#edf1f6"/>
+<text x="1049" y="252" class="column">name</text><text x="1240" y="252" class="type">varchar(120)</text>
+<path d="M1047 260 H1373" stroke="#edf1f6"/>
+<text x="1049" y="276" class="column">phone</text><text x="1240" y="276" class="type">varchar(30)</text><text x="1370" y="276" class="key" style="fill:#8e4918">NULL</text>
+<path d="M1047 284 H1373" stroke="#edf1f6"/>
+<text x="1049" y="300" class="column">email</text><text x="1240" y="300" class="type">varchar(255)</text><text x="1370" y="300" class="key" style="fill:#8e4918">NULL</text>
+</g>
+<g data-table="vendor_bills">
+<rect x="1035" y="390" width="350" height="356" rx="11" fill="#ffffff" stroke="#eddbca" stroke-width="1.2"/>
+<path d="M1036 452 V402 Q1036 391 1047 391 H1373 Q1384 391 1384 402 V452 Z" fill="#fff3e6"/>
+<text x="1050" y="418" class="name">vendor_bills</text>
+<text x="1050" y="439" class="label" style="fill:#8e4918">Contractor bill</text>
+<text x="1049" y="474" class="column">id</text><text x="1240" y="474" class="type">integer</text><text x="1370" y="474" class="key" style="fill:#8e4918">PK</text>
+<path d="M1047 482 H1373" stroke="#edf1f6"/>
+<text x="1049" y="498" class="column">contractor_id</text><text x="1240" y="498" class="type">integer</text><text x="1370" y="498" class="key" style="fill:#8e4918">FK</text>
+<path d="M1047 506 H1373" stroke="#edf1f6"/>
+<text x="1049" y="522" class="column">project_id</text><text x="1240" y="522" class="type">integer</text><text x="1370" y="522" class="key" style="fill:#8e4918">FK</text>
+<path d="M1047 530 H1373" stroke="#edf1f6"/>
+<text x="1049" y="546" class="column">bill_number</text><text x="1240" y="546" class="type">varchar(40)</text>
+<path d="M1047 554 H1373" stroke="#edf1f6"/>
+<text x="1049" y="570" class="column">description</text><text x="1240" y="570" class="type">varchar(255)</text>
+<path d="M1047 578 H1373" stroke="#edf1f6"/>
+<text x="1049" y="594" class="column">bill_date</text><text x="1240" y="594" class="type">date</text>
+<path d="M1047 602 H1373" stroke="#edf1f6"/>
+<text x="1049" y="618" class="column">amount</text><text x="1240" y="618" class="type">numeric(14,2)</text>
+<path d="M1047 626 H1373" stroke="#edf1f6"/>
+<text x="1049" y="642" class="column">status</text><text x="1240" y="642" class="type">varchar(12)</text>
+<path d="M1047 650 H1373" stroke="#edf1f6"/>
+<text x="1049" y="666" class="column">submitted_by_id</text><text x="1240" y="666" class="type">integer</text><text x="1370" y="666" class="key" style="fill:#8e4918">FK, NULL</text>
+<path d="M1047 674 H1373" stroke="#edf1f6"/>
+<text x="1049" y="690" class="column">submitted_at</text><text x="1240" y="690" class="type">timestamptz</text><text x="1370" y="690" class="key" style="fill:#8e4918">NULL</text>
+<path d="M1047 698 H1373" stroke="#edf1f6"/>
+<text x="1049" y="714" class="column">decided_by_id</text><text x="1240" y="714" class="type">integer</text><text x="1370" y="714" class="key" style="fill:#8e4918">FK, NULL</text>
+<path d="M1047 722 H1373" stroke="#edf1f6"/>
+<text x="1049" y="738" class="column">decided_at</text><text x="1240" y="738" class="type">timestamptz</text><text x="1370" y="738" class="key" style="fill:#8e4918">NULL</text>
+</g>
+<g data-table="vendor_bill_installments">
+<rect x="1035" y="796" width="350" height="188" rx="11" fill="#ffffff" stroke="#eddbca" stroke-width="1.2"/>
+<path d="M1036 858 V808 Q1036 797 1047 797 H1373 Q1384 797 1384 808 V858 Z" fill="#fff3e6"/>
+<text x="1050" y="824" class="name">vendor_bill_installments</text>
+<text x="1050" y="845" class="label" style="fill:#8e4918">Scheduled installment</text>
+<text x="1049" y="880" class="column">id</text><text x="1240" y="880" class="type">integer</text><text x="1370" y="880" class="key" style="fill:#8e4918">PK</text>
+<path d="M1047 888 H1373" stroke="#edf1f6"/>
+<text x="1049" y="904" class="column">bill_id</text><text x="1240" y="904" class="type">integer</text><text x="1370" y="904" class="key" style="fill:#8e4918">FK</text>
+<path d="M1047 912 H1373" stroke="#edf1f6"/>
+<text x="1049" y="928" class="column">installment_number</text><text x="1240" y="928" class="type">integer</text>
+<path d="M1047 936 H1373" stroke="#edf1f6"/>
+<text x="1049" y="952" class="column">amount</text><text x="1240" y="952" class="type">numeric(14,2)</text>
+<path d="M1047 960 H1373" stroke="#edf1f6"/>
+<text x="1049" y="976" class="column">due_on</text><text x="1240" y="976" class="type">date</text><text x="1370" y="976" class="key" style="fill:#8e4918">NULL</text>
+</g>
+<g data-table="vendor_payments">
+<rect x="1035" y="1064" width="350" height="188" rx="11" fill="#ffffff" stroke="#eddbca" stroke-width="1.2"/>
+<path d="M1036 1126 V1076 Q1036 1065 1047 1065 H1373 Q1384 1065 1384 1076 V1126 Z" fill="#fff3e6"/>
+<text x="1050" y="1092" class="name">vendor_payments</text>
+<text x="1050" y="1113" class="label" style="fill:#8e4918">Contractor payment made</text>
+<text x="1049" y="1148" class="column">id</text><text x="1240" y="1148" class="type">integer</text><text x="1370" y="1148" class="key" style="fill:#8e4918">PK</text>
+<path d="M1047 1156 H1373" stroke="#edf1f6"/>
+<text x="1049" y="1172" class="column">installment_id</text><text x="1240" y="1172" class="type">integer</text><text x="1370" y="1172" class="key" style="fill:#8e4918">FK, UK</text>
+<path d="M1047 1180 H1373" stroke="#edf1f6"/>
+<text x="1049" y="1196" class="column">paid_by_id</text><text x="1240" y="1196" class="type">integer</text><text x="1370" y="1196" class="key" style="fill:#8e4918">FK</text>
+<path d="M1047 1204 H1373" stroke="#edf1f6"/>
+<text x="1049" y="1220" class="column">paid_on</text><text x="1240" y="1220" class="type">date</text>
+<path d="M1047 1228 H1373" stroke="#edf1f6"/>
+<text x="1049" y="1244" class="column">amount</text><text x="1240" y="1244" class="type">numeric(14,2)</text>
+</g>
+<rect x="535" y="757" width="365" height="312" rx="11" fill="#ffffff" stroke="#d5dfe9"/>
+<text x="554" y="786" class="note-title">Reading the diagram</text>
+<text x="554" y="813" class="note">PK  Primary key     FK  Foreign key</text>
+<text x="554" y="834" class="note">UK  Unique value     NULL  Optional value</text>
+<text x="554" y="861" class="note">1  Exactly one    0..1  At most one    0..N  Any count</text>
+<path d="M554 884 H582" class="edge"/>
+<text x="590" y="889" class="note">Document link</text>
+<path d="M706 884 H735" class="edge audit"/>
+<text x="743" y="889" class="note">User activity</text>
+<path d="M554 905 H878" stroke="#e4ebf2"/>
+<text x="554" y="929" class="label">Unique pairs</text>
+<text x="554" y="950" class="note">Bill number per contractor</text>
+<text x="554" y="971" class="note">Installment number per bill</text>
+<text x="554" y="999" class="note">The cash ledger is computed from these records.</text>
+<text x="554" y="1020" class="note">One receipt per invoice and one payment</text>
+<text x="554" y="1041" class="note">per installment.</text>
+<path d="M50 1349 H1463" stroke="#d3dde8"/>
+<text x="50" y="1374" class="subtitle">Source: src/database/migrations/ · 9 application tables · 11 foreign-key relationships</text>
+</svg>
