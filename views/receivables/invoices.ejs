@@ -1,0 +1,53 @@
+<% if (projects.length) { %>
+  <h2>ออกใบแจ้งหนี้</h2>
+  <form class="workspace-form" method="post" action="/api/invoices" data-create-form data-reload-on-success>
+    <label for="project-id">โปรเจกต์</label>
+    <select id="project-id" name="projectId" data-number required>
+      <option value="">เลือกโปรเจกต์</option>
+      <% for (const project of projects) { %>
+        <option value="<%= project.id %>"><%= project.reference %> · <%= project.name %></option>
+      <% } %>
+    </select>
+    <label for="invoice-number">เลขใบแจ้งหนี้</label>
+    <input id="invoice-number" name="invoiceNumber" maxlength="40" required>
+    <label for="issue-date">วันที่ออกใบแจ้งหนี้</label>
+    <input id="issue-date" name="issueDate" type="date" required>
+    <label for="invoice-amount">ยอดงวด (บาท)</label>
+    <input id="invoice-amount" name="amount" type="number" inputmode="decimal" min="0.01" max="999999999999.99" step="0.01" required>
+    <button type="submit">ออกใบแจ้งหนี้</button>
+    <p role="status"></p>
+  </form>
+<% } else { %>
+  <p><a href="/projects">สร้างโปรเจกต์</a> ก่อนออกใบแจ้งหนี้</p>
+<% } %>
+
+<h2>รายการใบแจ้งหนี้</h2>
+<% if (invoices.length) { %>
+  <div class="workspace-table-container">
+    <table class="workspace-table">
+      <thead><tr><th scope="col">เลขใบแจ้งหนี้</th><th scope="col">โปรเจกต์</th><th scope="col">วันที่ออก</th><th scope="col">ยอด (บาท)</th><th scope="col">สถานะ</th><th scope="col">บันทึกรับเงิน</th></tr></thead>
+      <tbody>
+        <% for (const invoice of invoices) { %>
+          <tr id="invoice-<%= invoice.id %>">
+            <td><%= invoice.invoiceNumber %></td><td><%= invoice.reference %></td><td><%= invoice.issueDate %></td><td><%= invoice.amount %></td>
+            <td><%= invoice.status === 'received' ? 'รับแล้ว' : 'รอรับ' %></td>
+            <td>
+              <% if (invoice.status === 'pending') { %>
+                <form class="workspace-form" method="post" action="/api/invoices/<%= invoice.id %>/receipt" data-create-form data-reload-on-success>
+                  <label for="receipt-date-<%= invoice.id %>">วันที่รับเงินจริง</label>
+                  <input id="receipt-date-<%= invoice.id %>" name="receivedOn" type="date" required>
+                  <button type="submit">รับเต็มยอด</button>
+                  <p role="status"></p>
+                </form>
+              <% } else { %>
+                <a href="/receipts">ดูรายการรับเงิน</a>
+              <% } %>
+            </td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+<% } else { %>
+  <p>ยังไม่มีใบแจ้งหนี้</p>
+<% } %>

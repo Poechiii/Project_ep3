@@ -11,8 +11,15 @@
     <p class="workspace-account"><strong><%= { admin: 'Admin', manager: 'ผู้จัดการ', employee: 'พนักงาน' }[account.role] %></strong><br><%= account.email %></p>
     <nav aria-label="เมนูหลัก">
       <a href="/dashboard" <%= page === 'dashboard' ? 'aria-current=page' : '' %>>Dashboard</a>
-      <% if (permissions.includes('createCustomer')) { %>
+      <% if (permissions.includes('manageBusiness')) { %>
         <a href="/customers/new" <%= page === 'customer' ? 'aria-current=page' : '' %>>เพิ่มลูกค้า</a>
+        <a href="/projects" <%= page === 'projects' ? 'aria-current=page' : '' %>>โปรเจกต์</a>
+        <a href="/invoices" <%= page === 'invoices' ? 'aria-current=page' : '' %>>ใบแจ้งหนี้</a>
+        <a href="/receipts" <%= page === 'receipts' ? 'aria-current=page' : '' %>>รับเงิน</a>
+        <a href="/contractors" <%= page === 'contractors' ? 'aria-current=page' : '' %>>ผู้รับเหมา</a>
+        <a href="/vendor-bills" <%= ['vendorBills', 'vendorBill'].includes(page) ? 'aria-current=page' : '' %>>ใบวางบิล</a>
+        <a href="/bill-approvals" <%= page === 'billApprovals' ? 'aria-current=page' : '' %>>อนุมัติใบวางบิล</a>
+        <a href="/transactions" <%= page === 'transactions' ? 'aria-current=page' : '' %>>รายการรับ–จ่าย</a>
       <% } %>
       <% if (permissions.includes('createEmployee')) { %>
         <a href="/employees/new" <%= page === 'employee' ? 'aria-current=page' : '' %>>เพิ่มพนักงาน</a>
@@ -56,9 +63,25 @@
         <button type="submit">สร้างบัญชี</button>
         <p role="status"></p>
       </form>
+    <% } else if (page === 'projects') { %>
+      <%- include('receivables/projects') %>
+    <% } else if (page === 'invoices') { %>
+      <%- include('receivables/invoices') %>
+    <% } else if (page === 'receipts') { %>
+      <%- include('receivables/receipts') %>
+    <% } else if (page === 'contractors') { %>
+      <%- include('payables/contractors') %>
+    <% } else if (page === 'vendorBills') { %>
+      <%- include('payables/bills') %>
+    <% } else if (page === 'billApprovals') { %>
+      <%- include('payables/bill-list') %>
+    <% } else if (page === 'vendorBill') { %>
+      <%- include('payables/bill') %>
+    <% } else if (page === 'transactions') { %>
+      <%- include('transactions') %>
     <% } %>
   </main>
-  <% if (page !== 'dashboard') { %>
+  <% if (!['dashboard', 'receipts', 'transactions'].includes(page)) { %>
     <script src="/js/workspace.js" defer></script>
   <% } %>
 </body>
