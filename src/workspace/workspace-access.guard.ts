@@ -11,11 +11,11 @@ import type { Request } from 'express';
 import { AuthService } from '../auth/service/auth.service.js';
 import { UserRole } from '../database/entities/user-role.js';
 
-type Permission = 'createCustomer' | 'createEmployee';
+type Permission = 'manageBusiness' | 'createEmployee';
 
 const permissionsByRole: Record<UserRole, readonly Permission[]> = {
-  [UserRole.Admin]: ['createCustomer', 'createEmployee'],
-  [UserRole.Manager]: ['createCustomer'],
+  [UserRole.Admin]: ['manageBusiness', 'createEmployee'],
+  [UserRole.Manager]: ['manageBusiness'],
   [UserRole.Employee]: [],
 };
 
@@ -48,9 +48,9 @@ export class WorkspaceAccessGuard implements CanActivate {
     }
 
     const permissions = permissionsByRole[account.role];
-    const required = this.reflector.get<Permission | undefined>(
+    const required = this.reflector.getAllAndOverride<Permission>(
       permissionMetadata,
-      context.getHandler(),
+      [context.getHandler(), context.getClass()],
     );
     if (required && !permissions.includes(required)) {
       throw new ForbiddenException();
