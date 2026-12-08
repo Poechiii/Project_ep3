@@ -135,6 +135,54 @@ body {
   margin: 0;
 }
 
+.workspace-table-container {
+  overflow-x: auto;
+}
+
+.workspace-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+}
+
+.workspace-table th,
+.workspace-table td {
+  padding: 0.65rem;
+  border-bottom: 1px solid #dce0e6;
+  text-align: start;
+  vertical-align: top;
+}
+
+.workspace-table th {
+  background: #f4f5f7;
+}
+
+.transaction-summary {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin: 0 0 1.5rem;
+}
+
+.transaction-summary > div {
+  flex: 1 1 11rem;
+  padding: 0.75rem;
+  border: 1px solid #dce0e6;
+}
+
+.transaction-summary dd {
+  margin-inline-start: 0;
+  font-weight: 600;
+}
+
+.summary-note {
+  display: block;
+  margin-top: 0.25rem;
+  color: #4b5563;
+  font-size: 0.875rem;
+  font-weight: 400;
+}
+
 @media (max-width: 40rem) {
   .workspace {
     grid-template-columns: 1fr;

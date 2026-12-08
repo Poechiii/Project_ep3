@@ -1,0 +1,18 @@
+<% if (bills.length) { %>
+  <div class="workspace-table-container">
+    <table class="workspace-table">
+      <thead><tr><th scope="col">เลขใบวางบิล</th><th scope="col">ผู้รับเหมา</th><th scope="col">โปรเจกต์</th><th scope="col">ยอด (บาท)</th><th scope="col">สถานะ</th></tr></thead>
+      <tbody>
+        <% for (const item of bills) { %>
+          <tr>
+            <td><a href="/vendor-bills/<%= item.id %>"><%= item.billNumber %></a></td>
+            <td><%= item.contractorName %></td><td><%= item.projectReference %></td>
+            <td><%= item.amount %></td><td><%= billStatuses[item.status] %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+<% } else { %>
+  <p>ไม่มีใบวางบิลในรายการนี้</p>
+<% } %>

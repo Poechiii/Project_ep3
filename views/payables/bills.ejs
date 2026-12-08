@@ -1,0 +1,33 @@
+<% if (contractors.length && projects.length) { %>
+  <h2>สร้างใบวางบิล</h2>
+  <form class="workspace-form" method="post" action="/api/vendor-bills" data-create-form data-reload-on-success>
+    <label for="contractor-id">ผู้รับเหมา</label>
+    <select id="contractor-id" name="contractorId" data-number required>
+      <option value="">เลือกผู้รับเหมา</option>
+      <% for (const contractor of contractors) { %>
+        <option value="<%= contractor.id %>"><%= contractor.name %></option>
+      <% } %>
+    </select>
+    <label for="bill-project">โปรเจกต์</label>
+    <select id="bill-project" name="projectId" data-number required>
+      <option value="">เลือกโปรเจกต์</option>
+      <% for (const project of projects) { %>
+        <option value="<%= project.id %>"><%= project.reference %> · <%= project.name %></option>
+      <% } %>
+    </select>
+    <label for="bill-number">เลขใบวางบิลของผู้รับเหมา</label>
+    <input id="bill-number" name="billNumber" maxlength="40" required>
+    <label for="bill-description">รายละเอียดงาน</label>
+    <input id="bill-description" name="description" maxlength="255" required>
+    <label for="bill-date">วันที่วางบิล</label>
+    <input id="bill-date" name="billDate" type="date" required>
+    <label for="bill-amount">ยอดที่ต้องจ่าย (บาท)</label>
+    <input id="bill-amount" name="amount" type="number" min="0.01" max="999999999999.99" step="0.01" required>
+    <button type="submit">สร้างใบวางบิล</button>
+    <p role="status"></p>
+  </form>
+<% } else { %>
+  <p>ต้องมี <a href="/contractors">ผู้รับเหมา</a> และ <a href="/projects">โปรเจกต์</a> ก่อนสร้างใบวางบิล</p>
+<% } %>
+<h2>รายการใบวางบิล</h2>
+<%- include('bill-list') %>

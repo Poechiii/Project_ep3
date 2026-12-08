@@ -1,0 +1,71 @@
+<p><a href="/vendor-bills">กลับไปหน้ารายการใบวางบิล</a></p>
+<h2><%= bill.billNumber %> · <%= bill.description %></h2>
+<p><%= bill.contractorName %> · <%= bill.projectReference %> · <%= bill.billDate %></p>
+<p><strong><%= billStatuses[bill.status] %></strong> · ยอดใบวางบิล <%= bill.amount %> บาท</p>
+
+<% if (bill.status === 'draft') { %>
+  <form class="workspace-form" method="post" action="/api/vendor-bills/<%= bill.id %>/submit" data-create-form data-reload-on-success>
+    <button type="submit">ส่งขออนุมัติ</button><p role="status"></p>
+  </form>
+<% } else if (bill.status === 'pending') { %>
+  <form class="workspace-form" method="post" action="/api/vendor-bills/<%= bill.id %>/decision" data-create-form data-reload-on-success>
+    <input type="hidden" name="decision" value="approved">
+    <button type="submit">อนุมัติ</button><p role="status"></p>
+  </form>
+  <form class="workspace-form" method="post" action="/api/vendor-bills/<%= bill.id %>/decision" data-create-form data-reload-on-success>
+    <input type="hidden" name="decision" value="rejected">
+    <button type="submit">ไม่อนุมัติ</button><p role="status"></p>
+  </form>
+<% } else if (bill.status === 'approved') { %>
+  <p>แบ่งงวดแล้ว <strong><%= bill.allocatedAmount %></strong> บาท · ยังไม่แบ่ง <strong><%= bill.unallocatedAmount %></strong> บาท</p>
+  <p>จ่ายแล้ว <strong><%= bill.paidAmount %></strong> บาท · ค้างจ่าย <strong><%= bill.outstandingAmount %></strong> บาท</p>
+  <% if (bill.unallocatedAmount !== '0.00') { %>
+    <h2>เพิ่มงวดจ่าย</h2>
+    <p>แบ่งงวดให้ครบยอดก่อนจึงจะบันทึกจ่ายเงินจริงได้</p>
+    <form class="workspace-form" method="post" action="/api/vendor-bills/<%= bill.id %>/installments" data-create-form data-reload-on-success>
+      <label for="installment-amount">ยอดงวด (บาท)</label>
+      <input id="installment-amount" name="amount" type="number" min="0.01" max="<%= bill.unallocatedAmount %>" step="0.01" required>
+      <label for="installment-due">วันนัดจ่าย (ไม่บังคับ)</label>
+      <input id="installment-due" name="dueOn" type="date">
+      <button type="submit">เพิ่มงวด</button><p role="status"></p>
+    </form>
+  <% } %>
+  <% if (bill.installments.length) { %>
+    <h2>งวดจ่าย</h2>
+    <div class="workspace-table-container">
+      <table class="workspace-table">
+        <thead><tr><th scope="col">งวด</th><th scope="col">ยอด (บาท)</th><th scope="col">วันนัดจ่าย</th><th scope="col">การจ่ายเงินจริง</th></tr></thead>
+        <tbody>
+          <% for (const item of bill.installments) { %>
+            <tr>
+              <td><%= item.number %></td><td><%= item.amount %></td>
+              <td>
+                <% if (item.paidOn) { %>
+                  <%= item.dueOn ?? '—' %>
+                <% } else { %>
+                  <form class="workspace-form" method="post" action="/api/vendor-bills/<%= bill.id %>/installments/<%= item.id %>" data-create-form data-method="PATCH" data-reload-on-success>
+                    <input type="date" name="dueOn" aria-label="วันนัดจ่ายงวด <%= item.number %>" value="<%= item.dueOn ?? '' %>">
+                    <button type="submit">บันทึกวันนัด</button><p role="status"></p>
+                  </form>
+                <% } %>
+              </td>
+              <td>
+                <% if (item.paidOn) { %>
+                  จ่ายแล้ว <%= item.paidOn %>
+                <% } else if (bill.unallocatedAmount === '0.00') { %>
+                  <form class="workspace-form" method="post" action="/api/vendor-bills/<%= bill.id %>/installments/<%= item.id %>/payment" data-create-form data-reload-on-success>
+                    <label for="paid-on-<%= item.id %>">วันที่จ่ายเงินจริง</label>
+                    <input id="paid-on-<%= item.id %>" name="paidOn" type="date" required>
+                    <button type="submit">บันทึกจ่ายเงิน</button><p role="status"></p>
+                  </form>
+                <% } else { %>
+                  รอแบ่งให้ครบยอด
+                <% } %>
+              </td>
+            </tr>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  <% } %>
+<% } %>

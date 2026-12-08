@@ -1,0 +1,26 @@
+<h2>เพิ่มผู้รับเหมา</h2>
+<form class="workspace-form" method="post" action="/api/contractors" data-create-form data-reload-on-success>
+  <label for="contractor-name">ชื่อผู้รับเหมา</label>
+  <input id="contractor-name" name="name" maxlength="120" required>
+  <label for="contractor-phone">เบอร์โทร (ไม่บังคับ)</label>
+  <input id="contractor-phone" name="phone" type="tel" maxlength="30">
+  <label for="contractor-email">อีเมล (ไม่บังคับ)</label>
+  <input id="contractor-email" name="email" type="email" maxlength="255">
+  <button type="submit">บันทึกผู้รับเหมา</button>
+  <p role="status"></p>
+</form>
+<h2>รายชื่อผู้รับเหมา</h2>
+<% if (contractors.length) { %>
+  <div class="workspace-table-container">
+    <table class="workspace-table">
+      <thead><tr><th scope="col">ชื่อ</th><th scope="col">เบอร์โทร</th><th scope="col">อีเมล</th></tr></thead>
+      <tbody>
+        <% for (const contractor of contractors) { %>
+          <tr><td><%= contractor.name %></td><td><%= contractor.phone ?? '—' %></td><td><%= contractor.email ?? '—' %></td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+<% } else { %>
+  <p>ยังไม่มีผู้รับเหมา</p>
+<% } %>

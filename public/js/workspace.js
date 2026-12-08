@@ -1,8 +1,8 @@
-const form = document.querySelector('[data-create-form]');
-const submit = form.querySelector('button[type="submit"]');
-const statusMessage = form.querySelector('[role="status"]');
-
-form.addEventListener('submit', async (event) => {
+document.addEventListener('submit', async (event) => {
+  const form = event.target;
+  if (!(form instanceof HTMLFormElement) || !form.matches('[data-create-form]')) return;
+  const submit = form.querySelector('button[type="submit"]');
+  const statusMessage = form.querySelector('[role="status"]');
   event.preventDefault();
   submit.disabled = true;
   statusMessage.textContent = '';
@@ -10,8 +10,11 @@ form.addEventListener('submit', async (event) => {
   try {
     const values = new FormData(form);
     const body = Object.fromEntries([...values].filter(([, value]) => value !== ''));
+    for (const field of form.querySelectorAll('[data-number]')) {
+      if (Object.hasOwn(body, field.name)) body[field.name] = Number(body[field.name]);
+    }
     const response = await fetch(form.action, {
-      method: 'POST',
+      method: form.dataset.method || 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(body),
     });
@@ -21,6 +24,10 @@ form.addEventListener('submit', async (event) => {
       return;
     }
     if (response.ok) {
+      if (form.hasAttribute('data-reload-on-success')) {
+        window.location.reload();
+        return;
+      }
       form.reset();
       statusMessage.textContent = form.dataset.success;
       return;

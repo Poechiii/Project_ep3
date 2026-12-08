@@ -1,0 +1,35 @@
+<h2>ยอดตามโปรเจกต์ (บาท)</h2>
+<% if (projects.length) { %>
+  <div class="workspace-table-container">
+    <table class="workspace-table">
+      <thead><tr><th scope="col">โปรเจกต์</th><th scope="col">มูลค่า</th><th scope="col">ออกใบแจ้งหนี้แล้ว</th><th scope="col">รับแล้ว</th><th scope="col">ค้างรับ</th><th scope="col">ยังไม่ออกใบแจ้งหนี้</th></tr></thead>
+      <tbody>
+        <% for (const project of projects) { %>
+          <tr>
+            <td><%= project.reference %> · <%= project.name %></td><td><%= project.contractAmount %></td>
+            <td><%= project.invoicedAmount %></td><td><%= project.receivedAmount %></td>
+            <td><%= project.outstandingAmount %></td><td><%= project.unbilledAmount %></td>
+          </tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+<% } else { %>
+  <p>ยังไม่มีโปรเจกต์</p>
+<% } %>
+
+<h2>รายการรับเงินจริง</h2>
+<% if (receipts.length) { %>
+  <div class="workspace-table-container">
+    <table class="workspace-table">
+      <thead><tr><th scope="col">วันที่รับ</th><th scope="col">ใบแจ้งหนี้</th><th scope="col">โปรเจกต์</th><th scope="col">ยอดรับ (บาท)</th></tr></thead>
+      <tbody>
+        <% for (const receipt of receipts) { %>
+          <tr><td><%= receipt.receivedOn %></td><td><%= receipt.invoiceNumber %></td><td><%= receipt.reference %></td><td><%= receipt.amount %></td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+<% } else { %>
+  <p>ยังไม่มีรายการรับเงิน <a href="/invoices">ไปที่ใบแจ้งหนี้</a></p>
+<% } %>

@@ -1,0 +1,38 @@
+<% if (customers.length) { %>
+  <h2>สร้างโปรเจกต์</h2>
+  <form class="workspace-form" method="post" action="/api/projects" data-create-form data-reload-on-success>
+    <label for="customer-id">ลูกค้า</label>
+    <select id="customer-id" name="customerId" data-number required>
+      <option value="">เลือกลูกค้า</option>
+      <% for (const customer of customers) { %>
+        <option value="<%= customer.id %>"><%= customer.name %></option>
+      <% } %>
+    </select>
+    <label for="reference">เลขโปรเจกต์หรือเลข PO</label>
+    <input id="reference" name="reference" maxlength="40" required>
+    <label for="project-name">ชื่อโปรเจกต์</label>
+    <input id="project-name" name="name" maxlength="120" required>
+    <label for="contract-amount">มูลค่าโปรเจกต์ (บาท)</label>
+    <input id="contract-amount" name="contractAmount" type="number" inputmode="decimal" min="0.01" max="999999999999.99" step="0.01" required>
+    <button type="submit">สร้างโปรเจกต์</button>
+    <p role="status"></p>
+  </form>
+<% } else { %>
+  <p>ยังไม่มีลูกค้า <a href="/customers/new">เพิ่มลูกค้า</a> ก่อนสร้างโปรเจกต์</p>
+<% } %>
+
+<h2>รายการโปรเจกต์</h2>
+<% if (projects.length) { %>
+  <div class="workspace-table-container">
+    <table class="workspace-table">
+      <thead><tr><th scope="col">เลขโปรเจกต์</th><th scope="col">ชื่อโปรเจกต์</th><th scope="col">ลูกค้า</th><th scope="col">มูลค่า (บาท)</th></tr></thead>
+      <tbody>
+        <% for (const project of projects) { %>
+          <tr><td><%= project.reference %></td><td><%= project.name %></td><td><%= project.customerName %></td><td><%= project.contractAmount %></td></tr>
+        <% } %>
+      </tbody>
+    </table>
+  </div>
+<% } else { %>
+  <p>ยังไม่มีโปรเจกต์</p>
+<% } %>
