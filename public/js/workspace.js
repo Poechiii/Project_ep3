@@ -1,3 +1,22 @@
+const menuButton = document.getElementById('workspace-menu');
+const sidebar = document.getElementById('workspace-sidebar');
+
+if (menuButton && sidebar) {
+  function setMenuOpen(open) {
+    sidebar.classList.toggle('is-open', open);
+    menuButton.setAttribute('aria-expanded', String(open));
+  }
+
+  document.body.classList.add('menu-ready');
+  menuButton.hidden = false;
+  menuButton.addEventListener('click', () => setMenuOpen(menuButton.getAttribute('aria-expanded') === 'false'));
+  document.addEventListener('keydown', (event) => {
+    if (event.key !== 'Escape' || menuButton.getAttribute('aria-expanded') !== 'true') return;
+    setMenuOpen(false);
+    if (menuButton.offsetParent) menuButton.focus();
+  });
+}
+
 document.addEventListener('submit', async (event) => {
   const form = event.target;
   if (!(form instanceof HTMLFormElement) || !form.matches('[data-create-form]')) return;

@@ -6,32 +6,83 @@
   <title><%= title %></title>
   <link rel="stylesheet" href="/css/style.css">
 </head>
+<%
+  const roleName = { admin: 'Admin', manager: 'ผู้จัดการ', employee: 'พนักงาน' }[account.role];
+  const avatar = (account.email || roleName).slice(0, 1).toUpperCase();
+  const business = permissions.includes('manageBusiness');
+  const createEmployee = permissions.includes('createEmployee');
+  const sidebarGroups = [
+    ['ภาพรวม', [
+      ['/dashboard', 'Dashboard', ['dashboard']],
+      ...(business ? [['/transactions', 'รายการรับ–จ่าย', ['transactions']]] : []),
+    ]],
+  ];
+  if (business) {
+    sidebarGroups.push(
+      ['ลูกค้าและงาน', [
+        ['/customers/new', 'เพิ่มลูกค้า', ['customer']],
+        ['/projects', 'โปรเจกต์', ['projects']],
+        ['/invoices', 'ใบแจ้งหนี้', ['invoices']],
+        ['/receipts', 'รับเงิน', ['receipts']],
+      ]],
+      ['ผู้รับเหมา', [
+        ['/contractors', 'ผู้รับเหมา', ['contractors']],
+        ['/vendor-bills', 'ใบวางบิล', ['vendorBills', 'vendorBill']],
+        ['/bill-approvals', 'อนุมัติใบวางบิล', ['billApprovals']],
+      ]],
+    );
+  }
+  if (createEmployee) sidebarGroups.push(['การจัดการ', [['/employees/new', 'เพิ่มพนักงาน', ['employee']]]]);
+  const currency = new Intl.NumberFormat('th-TH', { style: 'currency', currency: 'THB' });
+  const compactCurrency = new Intl.NumberFormat('th-TH', {
+    style: 'currency', currency: 'THB', minimumFractionDigits: 0, maximumFractionDigits: 2,
+  });
+  const dateFormatter = new Intl.DateTimeFormat('th-TH', {
+    dateStyle: 'medium', timeZone: 'UTC',
+  });
+  const money = (value) => currency.format(value);
+  const compactMoney = (value) => compactCurrency.format(value);
+  const dateLabel = (value) => value ? dateFormatter.format(new Date(value + 'T00:00:00Z')) : '—';
+%>
 <body class="workspace">
-  <aside class="sidebar">
-    <p class="workspace-account"><strong><%= { admin: 'Admin', manager: 'ผู้จัดการ', employee: 'พนักงาน' }[account.role] %></strong><br><%= account.email %></p>
+  <header class="mobile-bar">
+    <a class="brand" href="/dashboard"><span class="brand-mark" aria-hidden="true">EP</span><span>Project EP3</span></a>
+    <button class="button-secondary" type="button" id="workspace-menu" aria-expanded="false" aria-controls="workspace-sidebar" hidden>เมนู</button>
+  </header>
+
+  <aside class="sidebar" id="workspace-sidebar">
+    <a class="brand sidebar-brand" href="/dashboard"><span class="brand-mark" aria-hidden="true">EP</span><span>Project EP3</span></a>
     <nav aria-label="เมนูหลัก">
-      <a href="/dashboard" <%= page === 'dashboard' ? 'aria-current=page' : '' %>>Dashboard</a>
-      <% if (permissions.includes('manageBusiness')) { %>
-        <a href="/customers/new" <%= page === 'customer' ? 'aria-current=page' : '' %>>เพิ่มลูกค้า</a>
-        <a href="/projects" <%= page === 'projects' ? 'aria-current=page' : '' %>>โปรเจกต์</a>
-        <a href="/invoices" <%= page === 'invoices' ? 'aria-current=page' : '' %>>ใบแจ้งหนี้</a>
-        <a href="/receipts" <%= page === 'receipts' ? 'aria-current=page' : '' %>>รับเงิน</a>
-        <a href="/contractors" <%= page === 'contractors' ? 'aria-current=page' : '' %>>ผู้รับเหมา</a>
-        <a href="/vendor-bills" <%= ['vendorBills', 'vendorBill'].includes(page) ? 'aria-current=page' : '' %>>ใบวางบิล</a>
-        <a href="/bill-approvals" <%= page === 'billApprovals' ? 'aria-current=page' : '' %>>อนุมัติใบวางบิล</a>
-        <a href="/transactions" <%= page === 'transactions' ? 'aria-current=page' : '' %>>รายการรับ–จ่าย</a>
-      <% } %>
-      <% if (permissions.includes('createEmployee')) { %>
-        <a href="/employees/new" <%= page === 'employee' ? 'aria-current=page' : '' %>>เพิ่มพนักงาน</a>
+      <% for (const [label, links] of sidebarGroups) { %>
+        <div class="sidebar-group">
+          <span class="sidebar-heading"><%= label %></span>
+          <% for (const [href, name, pages] of links) { %>
+            <a href="<%= href %>" <% if (pages.includes(page)) { %>aria-current="page"<% } %>><%= name %></a>
+          <% } %>
+        </div>
       <% } %>
     </nav>
-    <form method="post" action="/auth/logout">
-      <button type="submit">ออกจากระบบ</button>
-    </form>
+    <div class="sidebar-footer">
+      <div class="workspace-account">
+        <span class="account-avatar" aria-hidden="true"><%= avatar %></span>
+        <div><strong><%= roleName %></strong><small><%= account.email %></small></div>
+      </div>
+      <form method="post" action="/auth/logout">
+        <button class="button-secondary" type="submit">ออกจากระบบ</button>
+      </form>
+    </div>
   </aside>
 
-  <main class="workspace-content">
-    <h1><%= title %></h1>
+  <div class="workspace-main">
+    <header class="workspace-bar">
+      <span>พื้นที่ทำงาน / <%= page === 'vendorBill' ? 'ใบวางบิล' : title %></span>
+      <div class="workspace-account"><span><%= roleName %></span><span class="account-avatar" aria-hidden="true"><%= avatar %></span></div>
+    </header>
+    <main class="workspace-content">
+      <% if (page === 'vendorBill') { %>
+        <a class="back-link" href="/vendor-bills">‹ ใบวางบิลทั้งหมด</a>
+      <% } %>
+      <h1><%= title %></h1>
     <% if (page === 'customer') { %>
       <form class="workspace-form" method="post" action="/customers" data-create-form data-success="เพิ่มลูกค้าสำเร็จ">
         <label for="name">ชื่อลูกค้า</label>
@@ -76,13 +127,12 @@
     <% } else if (page === 'billApprovals') { %>
       <%- include('payables/bill-list') %>
     <% } else if (page === 'vendorBill') { %>
-      <%- include('payables/bill') %>
+      <%- include('payables/bill', { money, compactMoney, dateLabel }) %>
     <% } else if (page === 'transactions') { %>
-      <%- include('transactions') %>
+      <%- include('transactions', { money, compactMoney, dateLabel }) %>
     <% } %>
-  </main>
-  <% if (!['dashboard', 'receipts', 'transactions'].includes(page)) { %>
-    <script src="/js/workspace.js" defer></script>
-  <% } %>
+    </main>
+  </div>
+  <script src="/js/workspace.js" defer></script>
 </body>
 </html>

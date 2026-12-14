@@ -1,41 +1,80 @@
+<%
+  const metrics = [
+    ['รับเงินจริง', summary.received, 'metric-income'],
+    ['จ่ายเงินจริง', summary.paid, ''],
+    ['เงินสุทธิ', summary.netCash, 'metric-net', 'รับจริง − จ่ายจริง'],
+    ['ค้างรับ', summary.pendingReceipts, ''],
+    ['ค้างจ่ายรวม', summary.outstandingPayments, 'metric-outstanding'],
+  ];
+  const statusLabels = {
+    received: 'รับแล้ว', pending_receipt: 'รอรับ', paid: 'จ่ายแล้ว',
+    pending_payment: 'รอจ่ายตามงวด', unallocated: 'ยังไม่ได้แบ่งงวด',
+  };
+  const dateLabels = {
+    received: 'วันที่รับจริง', pending_receipt: 'วันที่ออกใบแจ้งหนี้', paid: 'วันที่จ่ายจริง',
+    pending_payment: 'วันนัดจ่าย', unallocated: 'วันที่วางบิล',
+  };
+%>
+<p class="page-description">ดูยอดเงินจริง ยอดค้าง และเอกสารต้นทางของแต่ละรายการ</p>
 <dl class="transaction-summary">
-  <div><dt>รับเงินจริง</dt><dd><%= summary.received %> บาท</dd></div>
-  <div><dt>จ่ายเงินจริง</dt><dd><%= summary.paid %> บาท</dd></div>
-  <div><dt>เงินสุทธิ (รับจริง − จ่ายจริง)</dt><dd><%= summary.netCash %> บาท</dd></div>
-  <div><dt>ค้างรับ</dt><dd><%= summary.pendingReceipts %> บาท</dd></div>
-  <div>
-    <dt>ค้างจ่ายรวม</dt>
-    <dd><%= summary.outstandingPayments %> บาท</dd>
-    <dd class="summary-note">รอจ่ายตามงวด <%= summary.pendingPayments %> บาท · ยังไม่ได้แบ่งงวด <%= summary.unallocated %> บาท</dd>
-  </div>
+  <% for (const [label, value, appearance, note] of metrics) { %>
+    <div class="metric <%= appearance %>">
+      <dt><%= label %></dt>
+      <dd><data value="<%= value %>"><%= compactMoney(value) %></data></dd>
+      <% if (note) { %><dd class="summary-note"><%= note %></dd><% } %>
+    </div>
+  <% } %>
 </dl>
+<p class="transaction-breakdown">
+  ค้างจ่ายรวมแบ่งเป็น รอจ่ายตามงวด <%= compactMoney(summary.pendingPayments) %> · ยังไม่ได้แบ่งงวด <%= compactMoney(summary.unallocated) %>
+</p>
 
+<div class="section-heading">
+  <h2 id="ledger-heading">รายการทั้งหมด</h2>
+  <span><%= rows.length %> รายการ</span>
+</div>
 <% if (rows.length) { %>
-  <% const statusLabels = { received: 'รับแล้ว', pending_receipt: 'รอรับ', paid: 'จ่ายแล้ว', pending_payment: 'รอจ่ายตามงวด', unallocated: 'ยังไม่ได้แบ่งงวด' }; %>
-  <% const dateLabels = { received: 'วันที่รับจริง', pending_receipt: 'วันที่ออกใบแจ้งหนี้', paid: 'วันที่จ่ายจริง', pending_payment: 'วันนัดจ่าย', unallocated: 'วันที่วางบิล' }; %>
-  <div class="workspace-table-container">
-    <table class="workspace-table">
-      <thead>
-        <tr><th scope="col">วันที่</th><th scope="col">ประเภท</th><th scope="col">เอกสาร</th><th scope="col">โปรเจกต์</th><th scope="col">ลูกค้า / ผู้รับเหมา</th><th scope="col">ยอด (บาท)</th><th scope="col">สถานะ</th></tr>
+  <div class="workspace-table-container ledger-panel">
+    <table class="workspace-table ledger-table" role="table" aria-labelledby="ledger-heading">
+      <thead role="rowgroup">
+        <tr role="row">
+          <th scope="col" role="columnheader">วันที่</th>
+          <th scope="col" role="columnheader">ประเภท</th>
+          <th scope="col" role="columnheader">เอกสาร</th>
+          <th scope="col" role="columnheader">โปรเจกต์</th>
+          <th scope="col" role="columnheader">ลูกค้า / ผู้รับเหมา</th>
+          <th class="ledger-amount" scope="col" role="columnheader">ยอด (บาท)</th>
+          <th scope="col" role="columnheader">สถานะ</th>
+        </tr>
       </thead>
-      <tbody>
+      <tbody role="rowgroup">
         <% for (const row of rows) { %>
-          <tr>
-            <td><%= row.date ?? '—' %><small class="summary-note"><%= dateLabels[row.status] %></small></td>
-            <td><%= row.kind === 'income' ? 'รายรับ' : 'รายจ่าย' %></td>
-            <td>
+          <tr role="row">
+            <td class="ledger-date" role="cell">
+              <% if (row.date) { %><time datetime="<%= row.date %>"><%= dateLabel(row.date) %></time><% } else { %>—<% } %>
+              <small class="summary-note"><%= dateLabels[row.status] %></small>
+            </td>
+            <td class="ledger-kind" role="cell"><%= row.kind === 'income' ? 'รายรับ' : 'รายจ่าย' %></td>
+            <td class="ledger-document" role="cell">
               <a href="<%= row.kind === 'income' ? '/invoices#invoice-' + row.sourceId : '/vendor-bills/' + row.sourceId %>"><%= row.sourceNumber %></a>
               <% if (row.installmentNumber !== null) { %>
                 <small class="summary-note">งวด <%= row.installmentNumber %></small>
               <% } %>
             </td>
-            <td><%= row.projectReference %></td><td><%= row.counterparty %></td>
-            <td><%= row.amount %></td><td><%= statusLabels[row.status] %></td>
+            <td class="ledger-project" role="cell"><%= row.projectReference %></td>
+            <td class="ledger-party" role="cell"><%= row.counterparty %></td>
+            <td class="ledger-amount" role="cell"><data value="<%= row.amount %>"><%= money(row.amount) %></data></td>
+            <td class="ledger-status" role="cell">
+              <span class="status-pill status-<%= row.status %>"><%= statusLabels[row.status] %></span>
+            </td>
           </tr>
         <% } %>
       </tbody>
     </table>
   </div>
 <% } else { %>
-  <p>ยังไม่มีรายการ ออก <a href="/invoices">ใบแจ้งหนี้</a> หรืออนุมัติ <a href="/vendor-bills">ใบวางบิล</a> เพื่อดูข้อมูลที่นี่</p>
+  <div class="panel ledger-empty">
+    <p>ยังไม่มีรายการ</p>
+    <p>เริ่มจากออก <a href="/invoices">ใบแจ้งหนี้</a> หรืออนุมัติ <a href="/vendor-bills">ใบวางบิล</a></p>
+  </div>
 <% } %>

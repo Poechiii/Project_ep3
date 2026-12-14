@@ -1,71 +1,134 @@
-<p><a href="/vendor-bills">กลับไปหน้ารายการใบวางบิล</a></p>
-<h2><%= bill.billNumber %> · <%= bill.description %></h2>
-<p><%= bill.contractorName %> · <%= bill.projectReference %> · <%= bill.billDate %></p>
-<p><strong><%= billStatuses[bill.status] %></strong> · ยอดใบวางบิล <%= bill.amount %> บาท</p>
+<%
+  const allocated = bill.unallocatedAmount === '0.00';
+  const installmentsUrl = '/api/vendor-bills/' + bill.id + '/installments';
+  const summaryItems = [
+    ['ยอดใบวางบิล', bill.amount],
+    ['แบ่งงวดแล้ว', bill.allocatedAmount],
+    ...(allocated ? [['จ่ายแล้ว', bill.paidAmount], ['ค้างจ่าย', bill.outstandingAmount, 'metric-outstanding']]
+      : [['ยังไม่ได้แบ่งงวด', bill.unallocatedAmount, 'metric-outstanding'], ['จ่ายแล้ว', bill.paidAmount]]),
+  ];
+%>
+<article class="bill-detail" aria-label="<%= bill.billNumber %>">
+  <header class="panel bill-heading">
+    <div class="section-heading">
+      <strong class="bill-reference"><%= bill.billNumber %></strong>
+      <span class="status-pill status-<%= bill.status %>"><%= billStatuses[bill.status] %></span>
+    </div>
+    <h2><%= bill.description %></h2>
+    <p><%= bill.contractorName %> · <%= bill.projectReference %> · วางบิล <time datetime="<%= bill.billDate %>"><%= dateLabel(bill.billDate) %></time></p>
+  </header>
 
-<% if (bill.status === 'draft') { %>
-  <form class="workspace-form" method="post" action="/api/vendor-bills/<%= bill.id %>/submit" data-create-form data-reload-on-success>
-    <button type="submit">ส่งขออนุมัติ</button><p role="status"></p>
-  </form>
-<% } else if (bill.status === 'pending') { %>
-  <form class="workspace-form" method="post" action="/api/vendor-bills/<%= bill.id %>/decision" data-create-form data-reload-on-success>
-    <input type="hidden" name="decision" value="approved">
-    <button type="submit">อนุมัติ</button><p role="status"></p>
-  </form>
-  <form class="workspace-form" method="post" action="/api/vendor-bills/<%= bill.id %>/decision" data-create-form data-reload-on-success>
-    <input type="hidden" name="decision" value="rejected">
-    <button type="submit">ไม่อนุมัติ</button><p role="status"></p>
-  </form>
-<% } else if (bill.status === 'approved') { %>
-  <p>แบ่งงวดแล้ว <strong><%= bill.allocatedAmount %></strong> บาท · ยังไม่แบ่ง <strong><%= bill.unallocatedAmount %></strong> บาท</p>
-  <p>จ่ายแล้ว <strong><%= bill.paidAmount %></strong> บาท · ค้างจ่าย <strong><%= bill.outstandingAmount %></strong> บาท</p>
-  <% if (bill.unallocatedAmount !== '0.00') { %>
-    <h2>เพิ่มงวดจ่าย</h2>
-    <p>แบ่งงวดให้ครบยอดก่อนจึงจะบันทึกจ่ายเงินจริงได้</p>
-    <form class="workspace-form" method="post" action="/api/vendor-bills/<%= bill.id %>/installments" data-create-form data-reload-on-success>
-      <label for="installment-amount">ยอดงวด (บาท)</label>
-      <input id="installment-amount" name="amount" type="number" min="0.01" max="<%= bill.unallocatedAmount %>" step="0.01" required>
-      <label for="installment-due">วันนัดจ่าย (ไม่บังคับ)</label>
-      <input id="installment-due" name="dueOn" type="date">
-      <button type="submit">เพิ่มงวด</button><p role="status"></p>
-    </form>
+  <% if (bill.status !== 'approved') { %>
+    <dl class="bill-values">
+      <div class="metric">
+        <dt>ยอดใบวางบิล</dt>
+        <dd><data value="<%= bill.amount %>"><%= money(bill.amount) %></data></dd>
+      </div>
+    </dl>
   <% } %>
-  <% if (bill.installments.length) { %>
-    <h2>งวดจ่าย</h2>
-    <div class="workspace-table-container">
-      <table class="workspace-table">
-        <thead><tr><th scope="col">งวด</th><th scope="col">ยอด (บาท)</th><th scope="col">วันนัดจ่าย</th><th scope="col">การจ่ายเงินจริง</th></tr></thead>
-        <tbody>
-          <% for (const item of bill.installments) { %>
-            <tr>
-              <td><%= item.number %></td><td><%= item.amount %></td>
-              <td>
-                <% if (item.paidOn) { %>
-                  <%= item.dueOn ?? '—' %>
-                <% } else { %>
-                  <form class="workspace-form" method="post" action="/api/vendor-bills/<%= bill.id %>/installments/<%= item.id %>" data-create-form data-method="PATCH" data-reload-on-success>
-                    <input type="date" name="dueOn" aria-label="วันนัดจ่ายงวด <%= item.number %>" value="<%= item.dueOn ?? '' %>">
-                    <button type="submit">บันทึกวันนัด</button><p role="status"></p>
-                  </form>
-                <% } %>
-              </td>
-              <td>
-                <% if (item.paidOn) { %>
-                  จ่ายแล้ว <%= item.paidOn %>
-                <% } else if (bill.unallocatedAmount === '0.00') { %>
-                  <form class="workspace-form" method="post" action="/api/vendor-bills/<%= bill.id %>/installments/<%= item.id %>/payment" data-create-form data-reload-on-success>
-                    <label for="paid-on-<%= item.id %>">วันที่จ่ายเงินจริง</label>
-                    <input id="paid-on-<%= item.id %>" name="paidOn" type="date" required>
-                    <button type="submit">บันทึกจ่ายเงิน</button><p role="status"></p>
-                  </form>
-                <% } else { %>
-                  รอแบ่งให้ครบยอด
-                <% } %>
-              </td>
-            </tr>
-          <% } %>
-        </tbody>
-      </table>
+
+  <% if (bill.status === 'draft') { %>
+    <section class="panel bill-section">
+      <h2>ส่งตรวจใบวางบิล</h2>
+      <form class="workspace-form" method="post" action="/api/vendor-bills/<%= bill.id %>/submit" data-create-form data-reload-on-success>
+        <button type="submit">ส่งขออนุมัติ</button><p role="status"></p>
+      </form>
+    </section>
+  <% } else if (bill.status === 'pending') { %>
+    <section class="panel bill-section">
+      <h2>ตรวจใบวางบิล</h2>
+      <p>เมื่ออนุมัติแล้ว จึงเริ่มแบ่งงวดจ่ายได้</p>
+      <div class="bill-approval-actions">
+        <form class="workspace-form" method="post" action="/api/vendor-bills/<%= bill.id %>/decision" data-create-form data-reload-on-success>
+          <input type="hidden" name="decision" value="approved">
+          <button type="submit">อนุมัติ</button><p role="status"></p>
+        </form>
+        <form class="workspace-form" method="post" action="/api/vendor-bills/<%= bill.id %>/decision" data-create-form data-reload-on-success>
+          <input type="hidden" name="decision" value="rejected">
+          <button class="button-danger" type="submit">ไม่อนุมัติ</button><p role="status"></p>
+        </form>
+      </div>
+    </section>
+  <% } else if (bill.status === 'approved') { %>
+    <dl class="bill-values bill-values-summary">
+      <% for (const [label, value, appearance = ''] of summaryItems) { %>
+        <div class="metric <%= appearance %>">
+          <dt><%= label %></dt>
+          <dd><data value="<%= value %>"><%= compactMoney(value) %></data></dd>
+        </div>
+      <% } %>
+    </dl>
+
+    <% if (!allocated) { %>
+      <div class="bill-callout">
+        <strong>ยังบันทึกจ่ายเงินไม่ได้</strong>
+        <p>แบ่งงวดให้ครบ <%= money(bill.amount) %> ก่อนบันทึกการจ่ายเงินจริง</p>
+      </div>
+    <% } %>
+
+    <div class="bill-grid">
+      <section class="panel bill-section bill-schedule">
+        <h2>แผนงวดจ่าย</h2>
+        <% if (!bill.installments.length) { %><p>ยังไม่มีงวดจ่าย</p><% } %>
+        <% for (const item of bill.installments) { %>
+          <div class="installment">
+            <div class="section-heading">
+              <h3>งวด <%= item.number %></h3>
+              <data value="<%= item.amount %>"><%= money(item.amount) %></data>
+            </div>
+            <div class="installment-summary">
+              <p><%= item.dueOn ? 'นัดจ่าย ' + dateLabel(item.dueOn) : 'ยังไม่ระบุวันนัดจ่าย' %></p>
+              <% if (item.paidOn) { %>
+                <span class="status-pill status-paid">จ่ายแล้ว</span>
+              <% } else if (allocated) { %>
+                <span class="status-pill status-pending_payment">รอจ่าย</span>
+              <% } else { %>
+                <span class="status-pill status-unallocated">รอแบ่งครบ</span>
+              <% } %>
+            </div>
+            <% if (item.paidOn) { %>
+              <p class="money-positive">จ่ายแล้ว <time datetime="<%= item.paidOn %>"><%= dateLabel(item.paidOn) %></time></p>
+            <% } %>
+          </div>
+        <% } %>
+      </section>
+
+      <div class="bill-forms">
+        <% if (!allocated) { %>
+          <section class="panel bill-section">
+            <h2>เพิ่มงวดจ่าย</h2>
+            <p class="money-warning">ยังแบ่งได้อีก <%= money(bill.unallocatedAmount) %></p>
+            <form class="workspace-form" method="post" action="<%= installmentsUrl %>" data-create-form data-reload-on-success>
+              <label for="installment-amount">ยอดงวด (บาท)</label>
+              <input id="installment-amount" name="amount" type="number" min="0.01" max="<%= bill.unallocatedAmount %>" step="0.01" placeholder="0.00" required>
+              <label for="installment-due">วันนัดจ่าย (ไม่บังคับ)</label>
+              <input id="installment-due" name="dueOn" type="date">
+              <button type="submit">เพิ่มงวด</button><p role="status"></p>
+            </form>
+          </section>
+        <% } %>
+
+        <% for (const item of bill.installments.filter((installment) => !installment.paidOn)) { %>
+          <section class="panel bill-section">
+            <div class="section-heading">
+              <h2><%= allocated ? 'จ่ายเงินงวด ' : 'วันนัดจ่ายงวด ' %><%= item.number %></h2>
+              <data value="<%= item.amount %>"><%= money(item.amount) %></data>
+            </div>
+            <% if (allocated) { %>
+              <form class="workspace-form" method="post" action="<%= installmentsUrl %>/<%= item.id %>/payment" data-create-form data-reload-on-success>
+                <label for="paid-on-<%= item.id %>">วันที่จ่ายเงินจริง</label>
+                <input id="paid-on-<%= item.id %>" name="paidOn" type="date" required>
+                <button type="submit">บันทึกจ่ายเงิน</button><p role="status"></p>
+              </form>
+            <% } %>
+            <form class="workspace-form installment-due" method="post" action="<%= installmentsUrl %>/<%= item.id %>" data-create-form data-method="PATCH" data-reload-on-success>
+              <label for="due-on-<%= item.id %>">วันนัดจ่าย</label>
+              <input id="due-on-<%= item.id %>" name="dueOn" type="date" value="<%= item.dueOn ?? '' %>">
+              <button class="button-secondary" type="submit">บันทึกวันนัด</button><p role="status"></p>
+            </form>
+          </section>
+        <% } %>
+      </div>
     </div>
   <% } %>
-<% } %>
+</article>
